@@ -53,11 +53,12 @@
                 href="{{ url_for('static', path='site.webmanifest') }}">
 
 
-
+<!-- Nav Bar Left -->
 </head>
   <body class="d-flex flex-column min-vh-100">
+   <div class="main-wrapper">
     <header class="site-header">
-      <nav class="navbar navbar-expand-md bg-steel fixed-top"
+      <nav class="navbar navbar-expand-md bg-steel sticky-top"
            data-bs-theme="dark">
         <div class="container">
           <a class="navbar-brand me-4" href="{{ url_for("home") }}">Pantree</a>
@@ -76,18 +77,11 @@
                  aria-current="page"
                  href="{{ url_for("home") }}">Home</a>
 
-          <button type="button"
-                      class="btn btn-outline-danger"
-                      data-bs-toggle="modal"
-                      data-bs-target="#addModal">+</button>
+
               </div>
           </div>
-
-
-
-          
-          
-            <!-- Navbar Right Side -->
+         
+<!-- Navbar Right Side -->
             <div class="navbar-nav">
               <a class="btn btn-outline-light mb-2 mb-md-0 me-md-2" href="#">Login</a>
               <a class="btn btn-light mb-2 mb-md-0 me-md-3" href="#">Register</a>
@@ -114,31 +108,34 @@
               </div>
             </div>
           </div>
-        </div>
       </nav>
     </header>
 
-    <main role="main" class="container">
+<!-- Side Bar -->
+
+    <aside class="sidebar position-fixed top-0 start-0 vh-100 bg-dark text-white">
+        <h4>Related Links</h4>
+          <ul class="list-unstyled mb-0">
+            <li><a href="#">Add Receipt</a></li>
+            <li><a href="{{ url_for("history") }}"">Receipt History</a></li>
+            <button type="button"
+                      class="btn btn-outline-danger"
+                      data-bs-toggle="modal"
+                      data-bs-target="#addModal">+</button>
+          </ul>
+    </aside>
+
+<!-- Main -->
+
+    <main role="main" class="p-4">
       <div class="row">
-        <div class="col-md-8">
+        <div class="col-md-12">
           {% block content %}
           {% endblock content %}
         </div>
-        <aside class="col-md-4">
-          <div class="content-section py-3 px-4 mb-4">
-            <h3>Our Sidebar</h3>
-            <p class="text-body-secondary">You can put any information here you'd like.</p>
-            <ul class="list-group">
-              <li class="list-group-item">Latest Receipt</li>
-              <li class="list-group-item">Announcements</li>
-              <li class="list-group-item">Calendars</li>
-              <li class="list-group-item">etc</li>
-            </ul>
-          </div>
-        </aside>
-      </div>
-      
+      </div>      
     </main>
+
 
     <footer class="mt-auto py-3 bg-body-tertiary border-top">
       <div class="container text-center">
@@ -147,25 +144,65 @@
         </p>
       </div>
     </footer>
+  </div>
+
+<!-- Upload Popup -->
 
     <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-              <div class="modal-content">
-                <!--  -->
-                <div class="modal-header">
-                  <h5 class="modal-title" id="addModalLabel">Add Receipt</h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                  <form action="/upload" method="post" enctype="multipart/form-data">
-                    <input type="file" name="receipt_image" required="true">
-                    <!-- can add cature="enviroment" for cell phones -->
-                    <button type="submit">Upload</button>
-                  </form>
-                </div>
-              </div>
-            </div>
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addModalLabel">Add Items</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
+          <div class="modal-body">
+          <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#addItemModal">Add Item</button>
+          <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#receiptModal">Add Receipt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+<!-- Add Receipt -->
+    <div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addModalLabel">Add Receipt</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#addModal">Back</button>/
+          </div>
+          <div class="modal-body">
+            <form action="/upload" method="post" enctype="multipart/form-data">
+              <input type="file" name="receipt_image" required="true">
+              <!-- can add cature="enviroment" for cell phones -->
+              <button type="submit">Upload</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+<!-- Add item -->
+    <div class="modal fade" id="addItemModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addModalLabel">Add Item</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#addModal">Back</button>/
+          </div>
+          <div class="modal-body">
+            <form action="/items" method="post">
+              <input type="text" name="name" required maxlength="200">
+              <input type="number" name="quantity" value="1" min="1" required>
+              <button type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+        
+
 
     
 

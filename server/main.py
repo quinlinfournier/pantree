@@ -1,5 +1,5 @@
 
-from fastapi import Depends, FastAPI, UploadFile, File, HTTPException, Request, status
+from fastapi import Depends, FastAPI, UploadFile, File, HTTPException, Request, status, Form
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -14,9 +14,11 @@ from database import Base, engine, get_db
 
 from ocr import ocr, OCRError
 
-from schemas import ReceiptResponse, ReceiptCreate, UserCreate, UserResponse, ReceiptItemCreate
+from schemas import ReceiptResponse, ReceiptCreate, UserCreate, UserResponse, ItemResponse, ItemCreate
 
 from typing import Annotated
+
+from pathlib import Path
 
 from text_utils import clean_description, clean_title
 
@@ -29,6 +31,8 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
+Path("media").mkdir(exist_ok=True)
+
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/media", StaticFiles(directory="media"), name="media")
 
@@ -36,11 +40,13 @@ templates = Jinja2Templates(directory="templates")
 
 
 @app.get("/", include_in_schema=False)
-@app.get("/receipts", include_in_schema=False)
+@app.get("/home", include_in_schema=False)
 def home(request: Request, db: Annotated[Session, Depends(get_db)]):
+    items = db.execute(select(models.Item)).scalars().all()
+
     result = db.execute(select(models.Receipt))
     receipts = result.scalars().all()
-    return templates.TemplateResponse(request, "home.html", {"receipts": receipts, "title": "Home"})
+    return templates.TemplateResponse(request, "home.html", {"receipts": receipts, "title": "Home", "items": items})
 
 @app.post("/upload")
 def upload_receipt(request: Request, db:Annotated[Session, Depends(get_db)], receipt_image: UploadFile = File(...)):
@@ -64,22 +70,39 @@ def upload_receipt(request: Request, db:Annotated[Session, Depends(get_db)], rec
         raw_retailer=r.get("merchant_name"),
         currency=r.get("currency"), total=r.get("total"),
         purchase_date=r.get("date"),
-        items=[ReceiptItemCreate(description=clean_description(i["description"]),
+        items=[ItemCreate(description=clean_description(i["description"]),
         raw_description=i["description"],
-        amount=i["amount"]) 
+        amount=i.get("amount")) 
         for i in r.get("items",[])])
     receipt = save_receipt(db, data)
     db.add(receipt)
     db.commit()
     db.refresh(receipt)
-    return RedirectResponse(url="/receipts", status_code=303)
+    return RedirectResponse(url=f"/receipts/{receipt.id}", status_code=303)
 
 def save_receipt(db: Annotated[Session, Depends(get_db)], data: ReceiptCreate):
-    receipt = models.Receipt(**data.model_dump(exclude=["items"]))
+    receipt = models.Receipt(**data.model_dump(exclude={"items"}))
 
-    receipt.items = [models.ReceiptItem(**item.model_dump()) for item in data.items]
+    receipt.items = [models.Item(**item.model_dump()) for item in data.items]
 
     return receipt
+
+# Add a single item to the database
+
+# @app.get("/addItem", response_model=ItemResponse, include_in_schema=False)
+# def add_item(request: Request, db: Annotated[Session, Depends(get_db)]):
+#     result = db.execute(select(models.Receipt))
+#     receipts = result.scalars().all()
+#     return templates.TemplateResponse(request, "addItem.html", {"receipts": receipts, "title": "Home"})
+
+def add_items(db: Session, items: list[ItemCreate], receipt_id: int | None = None):
+    db.add_all([models.Item(receipt_id=receipt_id, **i.model_dump()) for i in items])
+    db.commit()
+
+@app.post("/items", include_in_schema=False)
+def add_item(db: Annotated[Session, Depends(get_db)], name: Annotated[str, Form(min_length=1, max_length=200)], quantity: Annotated[int, Form(ge=1)] = 1):
+    add_items(db, [ItemCreate(description=name.strip(), quantity=quantity)])
+    return RedirectResponse(url="/home", status_code=303)
 
 @app.get("/receipts/{receipt_id}", include_in_schema=False)
 def receipt_page(request: Request ,receipt_id: int, db: Annotated[Session, Depends(get_db)]):
@@ -135,9 +158,9 @@ def get_receipts(db: Annotated[Session, Depends(get_db)]):
 @app.post("/api/receipts", response_model=ReceiptResponse, status_code=status.HTTP_201_CREATED,)
 def create_receipt(data: ReceiptCreate, db: Annotated[Session, Depends(get_db)]) -> models.Receipt:
 
-    receipt = models.Receipt(**data.model_dump(exclude=["items"]))
+    receipt = models.Receipt(**data.model_dump(exclude={"items"}))
 
-    receipt.items = [models.ReceiptItem(**item.model_dump()) for item in data.items]
+    receipt.items = [models.Item(**item.model_dump()) for item in data.items]
     db.add(receipt)
     db.commit()
     db.refresh(receipt)
@@ -151,6 +174,15 @@ def get_receipt(receipt_id: int, db: Annotated[Session, Depends(get_db)]):
     if receipt:
         return receipt
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Receipt no found")
+
+# Displays all the uploaded Receipts in the database
+
+@app.get("/history")
+def history(request: Request, db: Annotated[Session, Depends(get_db)]):
+    result = db.execute(select(models.Receipt))
+    receipts = result.scalars().all()
+    return templates.TemplateResponse(request, "history.html", {"receipts": receipts, "title": "Home"})
+
 
 
 @app.exception_handler(StarletteHTTPException)

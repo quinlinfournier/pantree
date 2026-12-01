@@ -40,14 +40,15 @@ class Receipt(Base):
     currency: Mapped[str] = mapped_column(String, unique=False)
     total: Mapped[Decimal] = mapped_column(Numeric(10, 2))
 
-    items: Mapped[list[ReceiptItem]] = relationship(back_populates="receipt", cascade="all, delete-orphan")
+    items: Mapped[list[Item]] = relationship(back_populates="receipt")
 
-class ReceiptItem(Base):
+class Item(Base):
     __tablename__ = "receipt_items"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    receipt_id: Mapped[int] = mapped_column(ForeignKey("receipts.id"), nullable=False, index=True)
+    receipt_id: Mapped[int | None] = mapped_column(ForeignKey("receipts.id"), nullable=True, index=True)
     description: Mapped[str] = mapped_column(String(200), nullable=False)
-    raw_description: Mapped[str | None] = mapped_column(String(200), nullable=False)
-    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2))
-    receipt: Mapped[Receipt] = relationship(back_populates="items")
+    raw_description: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=True)
+    receipt: Mapped[Receipt | None] = relationship(back_populates="items")
+    quantity: Mapped[int] = mapped_column(Integer, default=1)

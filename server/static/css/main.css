@@ -1,40 +1,74 @@
+/* Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
 :root {
-  /* Fonts */
-  --font-heading: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont,
-    sans-serif;
-  --font-body: "Nunito", system-ui, -apple-system, BlinkMacSystemFont,
-    sans-serif;
+    /* Colors */
+    --bs-body-bg: #F4F6F5; /* Canvas background: light, warm grayish-green */
+    --bs-body-font-family: 'Plus Jakarta Sans', sans-serif;
+    
+    --brand-forest-dark: #051C12;     /* Core sidebar/brand background */
+    --brand-forest-medium: #072F1F;   /* Alert banner / dark card BG */
+    --brand-forest-light: #1A3E30;    /* Interactive elements in dark mode */
+    --brand-lime: #B4F105;            /* Lime-yellow accent highlight */
+    --brand-lime-hover: #c1f824;      
+    --brand-lime-translucent: rgba(180, 241, 5, 0.15);
+    
+    --text-main: #0B130F;             /* Dark headers, main labels */
+    --text-muted-green: #6C7E75;      /* Secondary labels, muted details */
+    --text-sidebar-muted: #879A91;    /* Sidebar inactive link labels */
+    
+    --card-background: #FFFFFF;
+    --border-light: #E9EFEF;
+    --border-dark-green: rgba(255, 255, 255, 0.1);
+    
+    /* System Colors */
+    --sys-green: #22C55E;
+    --sys-green-bg: #DCFCE7;
+    --sys-red: #EF4444;
+    --sys-red-bg: #FEE2E2;
+    --sys-orange: #F97316;
+    --sys-orange-bg: #FFEDD5;
+    
+    /* Layout Configurations */
+    --sidebar-width: 280px;
+    --navbar-height: 80px;
+    
+    /* Border Radii */
+    --radius-xxl: 24px;
+    --radius-xl: 18px;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-sm: 6px;
+    
+    /* Box Shadows */
+    --shadow-sm: 0 2px 8px rgba(11, 19, 15, 0.02);
+    --shadow-md: 0 10px 30px rgba(11, 19, 15, 0.04);
+    --shadow-lg: 0 20px 50px rgba(11, 19, 15, 0.08);
 
-  /* Colors */
-  --color-bg-body: #fafafa;
-  --color-bg-content: #ffffff;
-  --color-text-primary: #333333;
-  --color-text-heading: #444444;
-  --color-steel: #527c9f;
-  --color-nav-link: #cbd5db;
-  --color-nav-link-hover: #ffffff;
-  --color-link-hover: #428bca;
-  --color-border: #dddddd;
-  --color-border-light: #e3e3e3;
+    /* Migrating variable names from previous template */
+    --color-steel: var(--brand-forest-dark);
+    --color-bg-body: var(--card-background);
 
-  /* Spacing */
-  --spacing-xl: 5rem;
-
-  /* Sizing */
-  --article-img-size: 4rem; /* 64px converted to rem */
-  --account-img-size: 7.813rem; /* 125px converted to rem */
 }
+
+.sidebar {width: var(--sidebar-width); display: flex; flex-direction: column;}
+    
+.main-wrapper {margin-left: var(--sidebar-width);}
 
 /* Base Styles */
 body {
-  font-family: var(--font-body);
-  background: var(--color-bg-body);
-  color: var(--color-text-primary);
+    background-color: var(--bs-body-bg);
+    color: var(--text-main);
+    font-family: var(--bs-body-font-family);
+    font-size: 0.925rem;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
 }
 
-main {
-  padding-top: var(--spacing-xl);
-}
+
+
+
 
 h1,
 h2,
@@ -65,7 +99,7 @@ button:focus-visible {
   background-color: var(--color-steel);
 }
 
-.site-header .navbar-nav .nav-link {
+/* .site-header .navbar-nav .nav-link {
   color: var(--color-nav-link);
   transition: color 0.2s ease-in-out;
 }
@@ -73,7 +107,7 @@ button:focus-visible {
 .site-header .navbar-nav .nav-link:hover,
 .site-header .navbar-nav .nav-link:focus {
   color: var(--color-nav-link-hover);
-}
+} */
 
 .site-header .navbar-nav .nav-link.active {
   font-weight: 600;

@@ -1,6 +1,9 @@
 from datetime import date
 from decimal import Decimal
 
+from fastapi import Depends, FastAPI, UploadFile, File, HTTPException, Request, status
+
+
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -16,25 +19,23 @@ class ReceiptBase(BaseModel):
     currency: str = Field(min_length=1, max_length=10)
     total: Decimal = Field(ge=0)
 
-class ReceiptItemBase(BaseModel):
+class ItemBase(BaseModel):
     description: str = Field(min_length=1, max_length=200)
-    amount: Decimal
+    amount: Decimal | None = None
 
 # CREATE
 
 class UserCreate(UserBase):
     pass
 
-class ReceiptItemCreate(ReceiptItemBase):
+class ItemCreate(ItemBase):
     raw_description: str | None = None
-
+    quantity: int = Field(default=1, ge=1)
 
 class ReceiptCreate(ReceiptBase):
-    user_id: int | None = None
-    raw_retailer: str | None = None
-    items: list[ReceiptItemCreate]
-
-
+        user_id: int | None = None
+        raw_retailer: str | None = None
+        items: list[ItemCreate]
 
 # Response
 
@@ -45,7 +46,7 @@ class UserResponse(UserBase):
     image_file: str | None
     image_path: str 
 
-class ReceiptItemResponse(ReceiptItemBase):
+class ItemResponse(ItemBase):
     model_config = ConfigDict(from_attributes=True)
     id: int
 
@@ -59,5 +60,4 @@ class ReceiptResponse(ReceiptBase):
     currency: str
     total: Decimal
 
-    items: list[ReceiptItemResponse]
-
+    items: list[ItemResponse]
