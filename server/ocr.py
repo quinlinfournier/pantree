@@ -1,7 +1,7 @@
-import requests
-import json
+import os
 
-from fastapi import UploadFile, File
+import requests
+from fastapi import UploadFile
 
 from image_utils import RECEIPT_PIC_DIR, process_receipt_image
 
@@ -10,14 +10,14 @@ class OCRError(Exception):
     pass
 
 
-def ocr(receipt_image: UploadFile = File(...)):
+def ocr(receipt_image: UploadFile):
     receiptOcrEndPoint = 'https://ocr.asprise.com/api/v1/receipt'
     content = receipt_image.file.read()
     filename = process_receipt_image(content)
     file_bytes = (RECEIPT_PIC_DIR / filename).read_bytes()
     try: 
-        r = requests.post(receiptOcrEndPoint, data={ \
-            'api_key': 'TEST',
+        r = requests.post(receiptOcrEndPoint, data={ 
+            'api_key': os.environ.get("ASPRISE_API_KEY", "TEST"),
             'recognizer': 'auto',
             'ref_no': 'ocr_python_123',
            
@@ -27,16 +27,13 @@ def ocr(receipt_image: UploadFile = File(...)):
             },
             timeout=30 
             )
-        # Check for sucessful image reading
+        # Check for successful image reading
         r.raise_for_status()
         data = r.json()
         if not data.get("success") or not data.get("receipts"):
-            raise OCRError("Couldnt read the receipt.")
+            raise OCRError("Couldn't read the receipt.")
     except requests.RequestException as e:
         raise OCRError("The OCR service is unavailable right now.") from e
-
-    with open("receipt.json", "w", encoding="utf-8") as file:
-        json.dump(r.json(), file, indent=4)
 
     return data["receipts"][0]
 

@@ -3,11 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            {% if retailer %}
-                Pantree - {{ retailer }}
-            {% else %}
-                Pantree
-            {% endif %}
+            <title>{{ title }} · Pantree</title>
             <meta name="description" content="Pantree">
             <meta name="author" content="Quin Fournier">
 
@@ -24,9 +20,7 @@
             <link rel="preconnect" href="https://fonts.googleapis.com">
             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-            <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap"
-                rel="stylesheet">
-
+            <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700&display=swap" rel="stylesheet">  
             <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
                 rel="stylesheet"
                 integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
@@ -36,7 +30,7 @@
                 type="text/css"
                 href="{{ url_for("static", path='css/main.css') }}">
 
-            <meta name="theme-color" content="#527c9f">
+            <!-- <meta name="theme-color" content="#527c9f"> -->
 
             <link rel="icon"
                 href="{{ url_for('static', path='icons/favicon.ico') }}"
@@ -59,9 +53,8 @@
    <div class="main-wrapper">
     <header class="site-header">
       <nav class="navbar navbar-expand-md bg-steel sticky-top"
-           data-bs-theme="dark">
+           data-bs-theme="light">
         <div class="container">
-          <a class="navbar-brand me-4" href="{{ url_for("home") }}">Pantree</a>
           <button class="navbar-toggler"
                   type="button"
                   data-bs-toggle="collapse"
@@ -76,8 +69,9 @@
               <a class="nav-link active"
                  aria-current="page"
                  href="{{ url_for("home") }}">Home</a>
-
-
+              <a class="nav-link me-auto"
+                 aria-current="page"
+                 href="{{ url_for("history")}}">History</a>
               </div>
           </div>
          
@@ -85,27 +79,6 @@
             <div class="navbar-nav">
               <a class="btn btn-outline-light mb-2 mb-md-0 me-md-2" href="#">Login</a>
               <a class="btn btn-light mb-2 mb-md-0 me-md-3" href="#">Register</a>
-              <div class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle"
-                   href="#"
-                   role="button"
-                   id="bd-theme"
-                   data-bs-toggle="dropdown"
-                   aria-expanded="false">
-                  <span id="bd-theme-text">🌗 Auto</span>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme">
-                  <li>
-                    <button class="dropdown-item" type="button" data-bs-theme-value="light">🌝 Light</button>
-                  </li>
-                  <li>
-                    <button class="dropdown-item" type="button" data-bs-theme-value="dark">🌚 Dark</button>
-                  </li>
-                  <li>
-                    <button class="dropdown-item" type="button" data-bs-theme-value="auto">🌗 Auto</button>
-                  </li>
-                </ul>
-              </div>
             </div>
           </div>
       </nav>
@@ -113,16 +86,39 @@
 
 <!-- Side Bar -->
 
-    <aside class="sidebar position-fixed top-0 start-0 vh-100 bg-dark text-white">
-        <h4>Related Links</h4>
-          <ul class="list-unstyled mb-0">
-            <li><a href="#">Add Receipt</a></li>
-            <li><a href="{{ url_for("history") }}"">Receipt History</a></li>
-            <button type="button"
-                      class="btn btn-outline-danger"
-                      data-bs-toggle="modal"
-                      data-bs-target="#addModal">+</button>
-          </ul>
+    <aside class="sidebar position-fixed top-0 start-0 vh-100" data-bs-theme="dark">
+      <a class="sidebar-brand" href="{{ url_for("home") }}">Pantree</a>
+        <ul class="list-unstyled mb-0">
+        </ul>
+        <button type="button"
+                class="btn"
+                data-bs-toggle="modal"
+                data-bs-target="#addItemModal">Add Item</button>
+        <button type="button" 
+                class="btn"
+                data-bs-toggle="modal"
+                data-bs-target="#receiptModal">Add Receipt</button>
+        <div class="dropdown dropup mt-auto">
+          <a class="btn btn-outline-light dropdown-toggle w-100"
+             href="#"
+             role="button"
+             id="bd-theme"
+             data-bs-toggle="dropdown"
+             aria-expanded="false">
+            <span id="bd-theme-text">🌗 Auto</span>
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="bd-theme">
+            <li>
+              <button class="dropdown-item" type="button" data-bs-theme-value="light">🌝 Light</button>
+                </li>
+                <li>
+                  <button class="dropdown-item" type="button" data-bs-theme-value="dark">🌚 Dark</button>
+                </li>
+                <li>
+                  <button class="dropdown-item" type="button" data-bs-theme-value="auto">🌗 Auto</button>
+                </li>
+              </ul>
+            </div>     
     </aside>
 
 <!-- Main -->
@@ -146,22 +142,6 @@
     </footer>
   </div>
 
-<!-- Upload Popup -->
-
-    <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="addModalLabel">Add Items</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-          <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#addItemModal">Add Item</button>
-          <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#receiptModal">Add Receipt</button>
-          </div>
-        </div>
-      </div>
-    </div>
 <!-- Add Receipt -->
     <div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
@@ -169,11 +149,10 @@
           <div class="modal-header">
             <h5 class="modal-title" id="addModalLabel">Add Receipt</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            <button type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#addModal">Back</button>/
           </div>
           <div class="modal-body">
             <form action="/upload" method="post" enctype="multipart/form-data">
-              <input type="file" name="receipt_image" required="true">
+              <input type="file" class="form-control" name="receipt_image" required="true">
               <!-- can add cature="enviroment" for cell phones -->
               <button type="submit">Upload</button>
             </form>
@@ -182,29 +161,43 @@
       </div>
     </div>
 <!-- Add item -->
-    <div class="modal fade" id="addItemModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
+    <div class="modal fade" id="addItemModal" tabindex="-1" aria-labelledby="addItemModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="addModalLabel">Add Item</h5>
+            <h5 class="modal-title" id="addItemModalLabel">Add Item</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            <button type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#addModal">Back</button>/
           </div>
           <div class="modal-body">
             <form action="/items" method="post">
-              <input type="text" name="name" required maxlength="200">
-              <input type="number" name="quantity" value="1" min="1" required>
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="description" name="description" placeholder="Milk" maxlength="200" required>
+                <label for="description">Description</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input type="number" class="form-control" id="amount" name="amount" placeholder="0.00" step="0.01" min="0">
+                <label for="amount">Price</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input type="number" class="form-control" id="quantity" name="quantity" placeholder="1" min="1" required>
+                <label for="quantity">Quantity</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input type="date" class="form-control" id="exp_date" name="exp_date" placeholder="01/01/2000" required>
+                <label for="exp_date">Expiration Date</label>
+              </div>
+              <select class="form-select" name="storage_loc" aria-label="Default select example">
+                <option selected>Select a Storage Location</option>
+                <option value="fridge">Fridge</option>
+                <option value="cabinet">Cabinet</option>
+                <option value="freezer">Freezer</option>
+              </select>
               <button type="submit">Add</button>
             </form>
           </div>
         </div>
       </div>
     </div>
-
-        
-
-
-    
 
     <!-- Set the current year in the footer -->
     <script>document.getElementById('year').textContent = new Date().getFullYear();</script>

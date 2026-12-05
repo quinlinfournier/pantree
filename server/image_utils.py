@@ -2,8 +2,10 @@ import uuid
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageOps 
-from pillow_heif import register_heif_opener; register_heif_opener()
+from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
+
+register_heif_opener()
 
 RECEIPT_PIC_DIR = Path("media/upload")
 

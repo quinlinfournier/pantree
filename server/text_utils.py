@@ -1,7 +1,9 @@
-import re 
+import re
+from pathlib import Path
 from string import capwords
 
-with open("abbreviations.txt", encoding="utf-8") as f:
+
+with open(Path(__file__).parent / "abbreviations.txt", encoding="utf-8") as f:
     ABBREV = dict(line.strip().split("=", 1) for line in f if "=" in line)
 
 def clean_title(title: str):
@@ -17,7 +19,7 @@ def clean_description(description: str):
     desc = clean_str.split()
     desc = " ".join(ABBREV.get(w.upper(), w) for w in desc)
     desc = capwords(desc)
-    return desc
+    return desc or description
 
 # TESTING 
 if __name__ == "__main__":

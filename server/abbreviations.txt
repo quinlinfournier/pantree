@@ -5,7 +5,7 @@ RAV=Ravioli
 ORG=Organic
 CHOC=Chocolate
 ALM=Almond
-CHED=Chedder
+CHED=Cheddar
 BF=Black Forest
 EWHOLESALE=Costco
 

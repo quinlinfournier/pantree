@@ -1,31 +1,36 @@
 
-from fastapi import Depends, FastAPI, UploadFile, File, HTTPException, Request, status, Form
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import (
+    Depends,
+    FastAPI,
+    Form,
+    HTTPException,
+    Request,
+    UploadFile,
+    status,
+)
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from starlette.exceptions import HTTPException as StarletteHTTPException
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import models
 from database import Base, engine, get_db
-
-from ocr import ocr, OCRError
-
-from schemas import ReceiptResponse, ReceiptCreate, UserCreate, UserResponse, ItemResponse, ItemCreate
-
-from typing import Annotated
-
-from pathlib import Path
+from ocr import OCRError, ocr
+from schemas import (
+    ItemCreate,
+    ReceiptCreate,
+    ReceiptResponse,
+    UserCreate,
+    UserResponse,
+)
 
 from text_utils import clean_description, clean_title
-
-import json
-import requests
-
-from image_utils import RECEIPT_PIC_DIR, process_receipt_image
 
 Base.metadata.create_all(bind=engine)
 
@@ -44,26 +49,14 @@ templates = Jinja2Templates(directory="templates")
 def home(request: Request, db: Annotated[Session, Depends(get_db)]):
     items = db.execute(select(models.Item)).scalars().all()
 
-    result = db.execute(select(models.Receipt))
-    receipts = result.scalars().all()
-    return templates.TemplateResponse(request, "home.html", {"receipts": receipts, "title": "Home", "items": items})
+    return templates.TemplateResponse(request, "home.html", {"title": "Home", "items": items})
 
 @app.post("/upload")
-def upload_receipt(request: Request, db:Annotated[Session, Depends(get_db)], receipt_image: UploadFile = File(...)):
+def upload_receipt(db:Annotated[Session, Depends(get_db)], receipt_image: UploadFile):
     try:
         r = ocr(receipt_image )
     except OCRError as e:
         raise HTTPException(status_code=422, detail=str(e))
-    new = {
-    "retailer": r.get("merchant_name"),
-    "purchase_date": r.get("date"),
-    "currency": r.get("currency"),
-    "total": r.get("total"),
-    }
-
-    new["items"] = [{"description": i.get("description"), "amount": i.get("amount")} for i in r.get("items", [])]
-
-    # json.dump(new, open("pantree_receipt.json", "w", encoding="utf-8"), indent=4)
 
     data = ReceiptCreate( 
         retailer=clean_title(r.get("merchant_name")),
@@ -88,20 +81,10 @@ def save_receipt(db: Annotated[Session, Depends(get_db)], data: ReceiptCreate):
     return receipt
 
 # Add a single item to the database
-
-# @app.get("/addItem", response_model=ItemResponse, include_in_schema=False)
-# def add_item(request: Request, db: Annotated[Session, Depends(get_db)]):
-#     result = db.execute(select(models.Receipt))
-#     receipts = result.scalars().all()
-#     return templates.TemplateResponse(request, "addItem.html", {"receipts": receipts, "title": "Home"})
-
-def add_items(db: Session, items: list[ItemCreate], receipt_id: int | None = None):
-    db.add_all([models.Item(receipt_id=receipt_id, **i.model_dump()) for i in items])
-    db.commit()
-
 @app.post("/items", include_in_schema=False)
-def add_item(db: Annotated[Session, Depends(get_db)], name: Annotated[str, Form(min_length=1, max_length=200)], quantity: Annotated[int, Form(ge=1)] = 1):
-    add_items(db, [ItemCreate(description=name.strip(), quantity=quantity)])
+def create_item(item: Annotated[ItemCreate, Form()], db: Annotated[Session, Depends(get_db)]):
+    db.add(models.Item(**item.model_dump()))
+    db.commit()
     return RedirectResponse(url="/home", status_code=303)
 
 @app.get("/receipts/{receipt_id}", include_in_schema=False)
@@ -113,7 +96,6 @@ def receipt_page(request: Request ,receipt_id: int, db: Annotated[Session, Depen
         return templates.TemplateResponse(request, "receipt.html", {"receipt": receipt, "title": title})
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Receipt not found")
 
-# TODO: Needs to be finished right now doesnt return anything
 
 @app.post("/api/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED,)
 def create_user(user: UserCreate, db: Annotated[Session, Depends(get_db)]):
