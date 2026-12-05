@@ -3,8 +3,11 @@ import os
 import requests
 from fastapi import UploadFile
 
+from dotenv import load_dotenv
+
 from image_utils import RECEIPT_PIC_DIR, process_receipt_image
 
+load_dotenv()
 
 class OCRError(Exception):
     pass
