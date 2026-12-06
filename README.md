@@ -1,6 +1,10 @@
 # Pantree
  
 A home food inventory app. Photograph a grocery receipt, and Pantree reads it, cleans up the cryptic item names, and adds everything to your pantry list, so you can see what you have and waste less food.
+
+## Example
+<img width="1466" height="778" alt="Screenshot 2026-12-05 at 8 37 33 PM" src="https://github.com/user-attachments/assets/1cd5e5c1-533c-4a76-b6f3-a3f20d747e40" />
+
  
 ## Features
  
