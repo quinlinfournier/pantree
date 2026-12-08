@@ -2,6 +2,7 @@ server/.venv
 client_test/.venv
 media/
 
+*.code-workspace
 *.json
 *.db
 
