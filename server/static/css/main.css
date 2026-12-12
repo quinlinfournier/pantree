@@ -10,7 +10,7 @@
 
   /* Roles */
   --surface: #efeaefl;
-  --text: #2b3326;
+  --text: var(--forest);
   --text-muted: var(--forest);
   --border: var(--sand);
   --accent: var(--earth);
@@ -25,7 +25,7 @@
 
   /* Over Rides */
   --bs-body-font-family: 'DM Sans', system-ui, sans-serif;
-  --bs-body-color: var(--text);
+  --bs-body-color: var(--text-muted);
 
 } 
 
@@ -37,6 +37,8 @@
   --border: #3d4a38;
   --sidebar-bg: #161e14;
 }
+
+.table > tbody > tr > * { color: var(--text-muted); }
 
 body { background: var(--bs-body-bg); }
 
@@ -60,8 +62,30 @@ body { background: var(--bs-body-bg); }
   margin-bottom: 2rem;
 }
 
+.table {
+  --bs-table-color: var(--text-muted)
+}
+
 .main-wrapper { margin-left: var(--sidebar-width); }
 
+.content-section {
+  background-color: var(--surface);
+  border: 3px solid var(--border);
+  border-radius: var(--radius-card);
+  color: var(--forest)
+}
+
+.btn-outline-primary { 
+  --bs-btn-color: var(--forest);
+  --bs-btn-border-color: var(--forest);
+  --bs-btn-hover-bg: var(--forest); 
+  --bs-btn-hover-border-color: var(--forest);
+  --bs-btn-hover-color: var(--cream); 
+  --bs-btn-active-bg: var(--earth); 
+  --bs-btn-active-border-color: var(--earth); 
+  --bs-btn-active-color: var(--cream); 
+  --bs-btn-focus-shadow-rgb: 86, 101, 74;
+ }
 
 .modal {
 
