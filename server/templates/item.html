@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+{% block content %}
+    <div class="container border border-5 ">
+        <article content-section>
+            <h2 class="mb-3">
+                {{ item.description }}
+            </h2>
+                <p>Price: {{ item.amount }}</p>
+                <p>Quantity: {{ item.quantity }}</p>
+                <p>Expiration Date: {{ item.exp_date }}</p>
+                <p>Storage Location: {{ item.storage_loc }}</p>   
+        </article>
+    </div>
+        <div class="d-flex gap-2">
+            <form action="{{ url_for('delete_item', item_id=item.id) }}" method="post">
+                <button type="submit" class="btn btn-outline-danger">Delete Item</button>
+            </form>
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editItemModal">Edit Item</button>
+        </div>
+<!-- Edit Item Pop Up -->
+    <div class="modal fade" id="editItemModal" tabindex="-1" aria-labelledby="editItemModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editItemModalLabel">Edit Item</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form action="{{ url_for('update_item',item_id=item.id)}}" method="post">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="description" name="description" placeholder="Milk" maxlength="200" required value="{{ item.description }}">
+                <label for="description">Description</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input type="number" class="form-control" id="amount" name="amount" placeholder="0.00" step="0.01" min="0" value="{{ item.amount if item.amount is not none else '' }}">
+                <label for="amount">Price</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input type="number" class="form-control" id="quantity" name="quantity" placeholder="1" min="1" required value="{{ item.quantity }}">
+                <label for="quantity">Quantity</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input type="date" class="form-control" id="exp_date" name="exp_date" placeholder="01/01/2000" required value="{{ item.exp_date or '' }}">
+                <label for="exp_date">Expiration Date</label>
+              </div>
+              <select class="form-select" name="storage_loc" aria-label="Default select example" value="{{ item.storage_loc }}">
+                <option selected>Select a Storage Location</option>
+                <option value="fridge" {% if item.storage_loc == 'fridge' %} selected {% endif %}>Fridge</option>
+                <option value="cabinet" {% if item.storage_loc == 'cabinet' %} selected {% endif %}>Cabinet</option>
+                <option value="freezer" {% if item.storage_loc == 'freezer' %} selected {% endif %}>Freezer</option>
+              </select>
+              <div class="d-grid gap-2 col-6 mx-auto">
+                <button type="submit" class="btn btn-outline-primary mt-3">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+{% endblock content %}

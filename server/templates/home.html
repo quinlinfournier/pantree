@@ -22,7 +22,9 @@
                 <th scope="row">{{ item.amount }}</th>
                 <th scope="row">{{ item.quantity }}</th>
                 <th scope="row">{{ item.exp_date }}</th>
-                <th scope="row">{{ item.storage_loc }}</th>             
+                <th scope="row">{{ item.storage_loc }}</th>   
+                <th scope="row">
+                    <a class="btn btn-outline-primary" href="{{ url_for('info', item_id=item.id) }}">Info</a>                </th>          
             </tr>
         </tbody>
 

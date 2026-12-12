@@ -51,6 +51,11 @@ def home(request: Request, db: Annotated[Session, Depends(get_db)]):
 
     return templates.TemplateResponse(request, "home.html", {"title": "Home", "items": items})
 
+@app.get("/items/{item_id}", include_in_schema=False)
+def info(request: Request, item_id: int, db: Annotated[Session, Depends(get_db)]):
+    item = db.get(models.Item, item_id)
+    return templates.TemplateResponse(request, "item.html", {"title": "Item", "item": item})
+
 @app.post("/upload")
 def upload_receipt(db:Annotated[Session, Depends(get_db)], receipt_image: UploadFile):
     try:
@@ -63,9 +68,12 @@ def upload_receipt(db:Annotated[Session, Depends(get_db)], receipt_image: Upload
         raw_retailer=r.get("merchant_name"),
         currency=r.get("currency"), total=r.get("total"),
         purchase_date=r.get("date"),
-        items=[ItemCreate(description=clean_description(i["description"]),
-        raw_description=i["description"],
-        amount=i.get("amount")) 
+        items=[ItemCreate(
+            description=clean_description(i["description"]),
+            raw_description=i["description"],
+            amount=i.get("amount")
+
+        ) 
         for i in r.get("items",[])])
     receipt = save_receipt(db, data)
     db.add(receipt)
@@ -96,6 +104,32 @@ def receipt_page(request: Request ,receipt_id: int, db: Annotated[Session, Depen
         return templates.TemplateResponse(request, "receipt.html", {"receipt": receipt, "title": title})
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Receipt not found")
 
+#TODO: Update item
+@app.post("/items/{item_id}/update", include_in_schema=False)
+def update_item(item_id: int, data: Annotated[ItemCreate, Form()], db: Annotated[Session, Depends(get_db)]):
+    item = db.get(models.Item, item_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="item not found")
+    for field, value in data.model_dump(exclude={"raw_description"}).items():
+
+        setattr(item, field, value)
+    db.commit()
+    return RedirectResponse(url=f"/items/{item_id}", status_code=303)
+
+# Delete Item
+@app.post("/items/{item_id}/delete", include_in_schema=False)
+def delete_item(item_id: int, db: Annotated[Session, Depends(get_db)]):
+    item = db.get(models.Item, item_id)
+    if item.quantity > 1:
+        item.quantity -= 1
+        db.commit()
+        return RedirectResponse(url="/home", status_code=303)
+    else:
+        if not item: 
+            raise HTTPException(status_code=404, detail="Item not found")
+        db.delete(item)
+        db.commit()
+        return RedirectResponse(url="/home", status_code=303)
 
 @app.post("/api/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED,)
 def create_user(user: UserCreate, db: Annotated[Session, Depends(get_db)]):

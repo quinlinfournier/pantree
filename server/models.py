@@ -41,7 +41,7 @@ class Receipt(Base):
     items: Mapped[list[Item]] = relationship(back_populates="receipt")
 
 class Item(Base):
-    __tablename__ = "receipt_items"
+    __tablename__ = "items"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     receipt_id: Mapped[int | None] = mapped_column(ForeignKey("receipts.id"), nullable=True, index=True)
