@@ -1,0 +1,4 @@
+spinach=5
+ravioli=60
+cheddar=30
+ham=7

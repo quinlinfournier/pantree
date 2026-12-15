@@ -32,6 +32,8 @@ from schemas import (
 
 from text_utils import clean_description, clean_title
 
+DATA_DIR = Path(__file__).parent / "data"
+
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
